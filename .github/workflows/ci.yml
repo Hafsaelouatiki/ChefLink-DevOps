@@ -1,0 +1,76 @@
+name: ChefLink CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  continuous-integration:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Backend tests and coverage
+        shell: bash
+        run: npm test --prefix backend | tee backend-coverage.txt
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend-coverage.txt
+
+      - name: Code quality analysis
+        continue-on-error: true
+        run: npm run lint
+
+      - name: Build and start Docker containers
+        run: docker compose up -d --build
+
+      - name: Test frontend
+        run: |
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 http://127.0.0.1:18080
+
+      - name: Test backend API
+        run: |
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 http://127.0.0.1:18080/api/search
+
+      - name: Display Docker logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v
+
