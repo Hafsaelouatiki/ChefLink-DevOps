@@ -60,11 +60,11 @@ jobs:
 
       - name: Test frontend
         run: |
-          curl --fail --retry 10 --retry-connrefused http://localhost:18080
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 http://127.0.0.1:18080
 
       - name: Test backend API
         run: |
-          curl --fail --retry 10 --retry-connrefused http://localhost:18080/api/search
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 http://127.0.0.1:18080/api/search
 
       - name: Display Docker logs
         if: failure()
@@ -73,3 +73,4 @@ jobs:
       - name: Stop containers
         if: always()
         run: docker compose down -v
+
