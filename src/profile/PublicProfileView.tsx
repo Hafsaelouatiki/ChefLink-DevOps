@@ -35,7 +35,7 @@ export default function PublicProfileView() {
       try {
         // On charge tous les chefs et on filtre par id
         // (le backend n'a pas de route GET /api/users/:id donc on passe par search)
-        const res = await fetch("http://localhost:5000/api/search")
+        const res = await fetch("/api/search")
         const data = await res.json()
 
         if (Array.isArray(data.chefs)) {
@@ -87,7 +87,7 @@ export default function PublicProfileView() {
 
     const route = isFollowed ? "unfollow" : "follow"
     try {
-      await fetch(`http://localhost:5000/api/${route}/${chef.id}`, {
+      await fetch(`/api/${route}/${chef.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ followerEmail: currentUser.email }),

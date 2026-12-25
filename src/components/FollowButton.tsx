@@ -64,7 +64,7 @@ export default function FollowButton({ chefId }: Props) {
     if (isFollowing) {
       try {
         if (currentUser?.email) {
-          const response = await fetch(`http://localhost:5000/api/unfollow/${chefId}`, {
+          const response = await fetch(`/api/unfollow/${chefId}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ followerEmail: currentUser.email }),
@@ -84,7 +84,7 @@ export default function FollowButton({ chefId }: Props) {
     } else {
       try {
         if (currentUser?.email) {
-          const response = await fetch(`http://localhost:5000/api/follow/${chefId}`, {
+          const response = await fetch(`/api/follow/${chefId}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ followerEmail: currentUser.email }),

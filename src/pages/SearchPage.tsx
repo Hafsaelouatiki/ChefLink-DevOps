@@ -25,7 +25,7 @@ export default function SearchPage() {
         if (restaurant) params.append("restaurant", restaurant);
 
         const res = await fetch(
-          `http://localhost:5000/api/search?${params.toString()}`
+          `/api/search?${params.toString()}`
         );
         const data = await res.json();
 
