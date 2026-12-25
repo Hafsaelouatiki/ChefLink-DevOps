@@ -1,10 +1,11 @@
 const fs = require('fs');
 const path = require('path');
+const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..');
 
-const DB_FILE = path.join(__dirname, '../users.json');
-const POSTS_FILE = path.join(__dirname, '../posts.json');
-const MESSAGES_FILE = path.join(__dirname, '../messages.json');
-const NOTIFICATIONS_FILE = path.join(__dirname, '../notifications.json');
+const DB_FILE = path.join(DATA_DIR, 'users.json');
+const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
+const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
+const NOTIFICATIONS_FILE = path.join(DATA_DIR, 'notifications.json');
 
 // Lire les utilisateurs
 function getUsers() {

@@ -1,0 +1,29 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: cheflink-frontend:1.0
+    container_name: cheflink-frontend
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: cheflink-backend:1.0
+    container_name: cheflink-backend
+    environment:
+      NODE_ENV: production
+      DATA_DIR: /app/data
+    volumes:
+      - cheflink-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  cheflink-data:
+

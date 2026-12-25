@@ -30,7 +30,7 @@ export default function ConnectionsList() {
     const fetchChefs = async () => {
       setLoading(true)
       try {
-        const res = await fetch("http://localhost:5000/api/search")
+        const res = await fetch("/api/search")
         const data = await res.json()
         if (Array.isArray(data.chefs)) {
           const mapped: Chef[] = data.chefs
