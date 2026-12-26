@@ -98,6 +98,25 @@ jobs:
         run: |
           curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 http://127.0.0.1:18080/api/search
 
+      - name: Publish versioned Docker images
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
+          trap 'docker logout >/dev/null 2>&1 || true' EXIT
+
+          docker tag cheflink-frontend:1.0 "${DOCKERHUB_USERNAME}/cheflink-frontend:${GITHUB_SHA}"
+          docker tag cheflink-backend:1.0 "${DOCKERHUB_USERNAME}/cheflink-backend:${GITHUB_SHA}"
+
+          docker push "${DOCKERHUB_USERNAME}/cheflink-frontend:${GITHUB_SHA}"
+          docker push "${DOCKERHUB_USERNAME}/cheflink-backend:${GITHUB_SHA}"
+
       - name: Display Docker logs
         if: failure()
         run: docker compose logs
@@ -105,5 +124,6 @@ jobs:
       - name: Stop containers
         if: always()
         run: docker compose down -v
+
 
 
