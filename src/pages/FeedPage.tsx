@@ -1,3 +1,4 @@
+import type { ApiChef } from '../types/api'
 import { useMemo, useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import CreatePostModal from "../components/CreatePostModal.tsx"
@@ -112,10 +113,10 @@ export default function FeedPage() {
     // 2. Charge tous les users pour faire la jointure authorEmail → id
     const resUsers = await fetch("/api/search")
     const dataUsers = await resUsers.json()
-    const users: any[] = Array.isArray(dataUsers.chefs) ? dataUsers.chefs : []
+    const users: ApiChef[] = Array.isArray(dataUsers.chefs) ? dataUsers.chefs : []
 
     if (Array.isArray(dataPosts.posts)) {
-      const postsWithChefId = dataPosts.posts.map((post: any) => {
+      const postsWithChefId = dataPosts.posts.map((post: PostData & { authorEmail?: string }) => {
         // Cherche le user dont l'email = authorEmail du post
         const author = users.find(
           (u) => u.email?.toLowerCase() === post.authorEmail?.toLowerCase()
@@ -143,7 +144,7 @@ export default function FeedPage() {
         const data = await res.json()
         if (Array.isArray(data.notifications)) {
           // Ajout du lien de navigation selon le type de notification
-          const withLinks = data.notifications.map((n: any) => ({
+          const withLinks = data.notifications.map((n: (typeof notifications)[number]) => ({
             ...n,
             link:
               n.type === "message" ? "/messages"

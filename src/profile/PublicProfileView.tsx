@@ -1,3 +1,4 @@
+import type { ApiChef } from '../types/api'
 // src/profile/PublicProfileView.tsx
 // Affiche le profil public d'un chef en lisant son id depuis l'URL (:chefId)
 // et en récupérant ses données depuis le backend via GET /api/search
@@ -40,7 +41,7 @@ export default function PublicProfileView() {
 
         if (Array.isArray(data.chefs)) {
           const found = data.chefs.find(
-            (u: any) => String(u.id) === String(chefId)
+            (u: ApiChef) => String(u.id) === String(chefId)
           )
           if (found) {
             setChef({
@@ -64,7 +65,7 @@ export default function PublicProfileView() {
               const currentUser = JSON.parse(storedUser)
               const currentId = String(currentUser.id)
               const followersIds = Array.isArray(found.followers)
-                ? found.followers.map((id: any) => String(id))
+                ? found.followers.map((id: unknown) => String(id))
                 : []
               setIsFollowed(followersIds.includes(currentId))
             }

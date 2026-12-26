@@ -1,3 +1,4 @@
+import type { ApiMessage } from '../types/api'
 // src/components/ChatWindow.tsx
 // Fenêtre de chat connectée au backend via /api/messages
 // Utilise chef.email (maintenant présent dans l'interface Chef de chefsMock.ts)
@@ -60,7 +61,7 @@ export default function ChatWindow({ chef, onClose }: Props) {
 
         if (Array.isArray(data.messages)) {
           setMessages(
-            data.messages.map((msg: any) => ({
+            data.messages.map((msg: ApiMessage) => ({
               id: String(msg.id),
               // Si le message vient de moi → senderId = "me"
               // Sinon → senderId = id du chef pour différencier côté affichage

@@ -2,7 +2,7 @@
 // Bouton qui permet de suivre ou de ne plus suivre un chef.
 // Il vérifie si on suit déjà ce chef et met à jour le localStorage.
 // Il essaie aussi d'appeler le backend pour synchroniser l'action.
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 interface Props {
   chefId: string;
@@ -46,13 +46,8 @@ function saveFollowing(ids: string[]) {
 }
 
 export default function FollowButton({ chefId }: Props) {
-  const [isFollowing, setIsFollowing] = useState(false);
-
-  // Au montage, on vérifie si on suit déjà ce chef
-  useEffect(() => {
-    const following = getFollowing();
-    setIsFollowing(following.includes(chefId));
-  }, [chefId]);
+  const [followingIds, setFollowingIds] = useState(getFollowing);
+  const isFollowing = followingIds.includes(chefId);
 
   const toggle = async () => {
     const storedUser = localStorage.getItem('chef');
@@ -104,7 +99,7 @@ export default function FollowButton({ chefId }: Props) {
     }
 
     saveFollowing(updated);
-    setIsFollowing(!isFollowing);
+    setFollowingIds(updated);
   };
 
   return (
