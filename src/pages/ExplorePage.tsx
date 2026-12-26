@@ -1,5 +1,6 @@
+import type { ApiChef } from '../types/api'
 // src/pages/ExplorePage.tsx
-// Page "Explorer" : suggÃ¨re des chefs Ã  dÃ©couvrir via le backend.
+// Page "Explorer" : suggÃ¨re des chefs Ã  dÃ©couvrir via le backend.
 // Elle rÃ©cupÃ¨re la liste des chefs depuis l'API et filtre les rÃ©sultats
 import { useEffect, useState } from "react";
 import ChefCard from "../components/ChefCard";
@@ -29,7 +30,7 @@ export default function ExplorePage() {
         const data = await res.json();
         if (Array.isArray(data.chefs)) {
           setChefs(
-            data.chefs.map((user: any) => ({
+            data.chefs.map((user: ApiChef) => ({
               id: String(user.id),
               name: user.name || "",
               specialty: user.specialite || "",
@@ -57,7 +58,7 @@ export default function ExplorePage() {
   const currentUser = storedUser ? JSON.parse(storedUser) : null;
   const currentUserEmail = currentUser ? currentUser.email : "";
   const currentFollowing = Array.isArray(currentUser?.following)
-    ? currentUser.following.map((id: any) => String(id))
+    ? currentUser.following.map((id: unknown) => String(id))
     : [];
 
   const suggestions = chefs.filter((chef) => {
@@ -76,7 +77,7 @@ export default function ExplorePage() {
         <p className="text-gray-500 text-center mt-10">Chargement...</p>
       ) : suggestions.length === 0 ? (
         <p className="text-gray-500 text-center mt-10">
-          Aucun chef Ã  suggÃ©rer pour l'instant.
+          Aucun chef Ã  suggÃ©rer pour l'instant.
         </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

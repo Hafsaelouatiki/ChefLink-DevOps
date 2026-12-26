@@ -52,11 +52,43 @@ jobs:
           path: backend-coverage.txt
 
       - name: Code quality analysis
-        continue-on-error: true
-        run: npm run lint
+        run: npm run lint -- --max-warnings=0
 
       - name: Build and start Docker containers
         run: docker compose up -d --build
+
+      - name: Scan npm dependencies
+        run: |
+          npm audit --audit-level=critical
+          npm audit --prefix backend --audit-level=critical
+
+      - name: Scan repository secrets
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'secret'
+          skip-dirs: 'node_modules,backend/node_modules,dist'
+          format: 'table'
+          exit-code: '1'
+
+      - name: Trivy scan frontend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'cheflink-frontend:1.0'
+          format: 'table'
+          severity: 'CRITICAL'
+          ignore-unfixed: false
+          exit-code: '1'
+
+      - name: Trivy scan backend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'cheflink-backend:1.0'
+          format: 'table'
+          severity: 'CRITICAL'
+          ignore-unfixed: false
+          exit-code: '1'
 
       - name: Test frontend
         run: |
@@ -73,4 +105,5 @@ jobs:
       - name: Stop containers
         if: always()
         run: docker compose down -v
+
 

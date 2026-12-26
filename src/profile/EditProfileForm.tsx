@@ -84,7 +84,7 @@ export default function EditProfileForm() {
         // Met à jour localStorage avec la réponse backend
         localStorage.setItem("chef", JSON.stringify({ ...updatedUser, ...data.user }))
       }
-    } catch (err) {
+    } catch {
       console.warn("Backend non disponible, sauvegarde locale uniquement.")
     }
 

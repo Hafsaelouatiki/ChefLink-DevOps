@@ -1,3 +1,4 @@
+import type { ApiChef } from '../types/api'
 // src/pages/ConnectionsList.tsx
 import { useState, useEffect } from "react"
 import ChefCard from "../components/ChefCard"
@@ -23,7 +24,7 @@ export default function ConnectionsList() {
 
   // Liste des ids que l'utilisateur connecté suit (stockée dans son profil localStorage)
   const currentFollowingIds: string[] = Array.isArray(currentUser?.following)
-    ? currentUser.following.map((id: any) => String(id))
+    ? currentUser.following.map((id: unknown) => String(id))
     : []
 
   useEffect(() => {
@@ -34,8 +35,8 @@ export default function ConnectionsList() {
         const data = await res.json()
         if (Array.isArray(data.chefs)) {
           const mapped: Chef[] = data.chefs
-            .filter((u: any) => String(u.id) !== currentUserId) // on s'exclut soi-même
-            .map((u: any) => ({
+            .filter((u: ApiChef) => String(u.id) !== currentUserId) // on s'exclut soi-même
+            .map((u: ApiChef) => ({
               id: String(u.id),
               name: u.name || "",
               specialty: u.specialite || "",
@@ -45,10 +46,10 @@ export default function ConnectionsList() {
               bio: u.bio || "",
               email: u.email || "",
               followers: Array.isArray(u.followers)
-                ? u.followers.map((id: any) => String(id))
+                ? u.followers.map((id: unknown) => String(id))
                 : [],
               following: Array.isArray(u.following)
-                ? u.following.map((id: any) => String(id))
+                ? u.following.map((id: unknown) => String(id))
                 : [],
             }))
           setChefs(mapped)
@@ -60,7 +61,7 @@ export default function ConnectionsList() {
       }
     }
     fetchChefs()
-  }, [])
+  }, [currentUserId])
 
   // Abonnements : chefs que MOI je suis
   // Un chef est dans "following" si son id est dans la liste following de l'utilisateur connecté
