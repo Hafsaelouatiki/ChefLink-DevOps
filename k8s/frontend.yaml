@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: frontend
-          image: hafsa11/cheflink-frontend:356a07653bc0a164908357db8a15f10d93265a57
+          image: hafsa11/cheflink-frontend:dfde180c7a1e65963b67cfb8fb3628691f349dc9
           ports:
             - containerPort: 8080
           securityContext:
@@ -55,3 +55,4 @@ spec:
               port: 8080
             initialDelaySeconds: 15
             periodSeconds: 20
+
