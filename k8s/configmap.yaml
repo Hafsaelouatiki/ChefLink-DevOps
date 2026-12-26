@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cheflink-config
+  namespace: cheflink-recette
+data:
+  NODE_ENV: "production"
+  DATA_DIR: "/app/data"
