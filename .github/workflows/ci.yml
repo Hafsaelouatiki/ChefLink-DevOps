@@ -1,0 +1,129 @@
+name: ChefLink CI
+
+on:
+  push:
+    branches:
+      - "**"
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  continuous-integration:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Install backend dependencies
+        run: npm ci --prefix backend
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Backend tests and coverage
+        shell: bash
+        run: npm test --prefix backend | tee backend-coverage.txt
+
+      - name: Upload coverage report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-coverage
+          path: backend-coverage.txt
+
+      - name: Code quality analysis
+        run: npm run lint -- --max-warnings=0
+
+      - name: Build and start Docker containers
+        run: docker compose up -d --build
+
+      - name: Scan npm dependencies
+        run: |
+          npm audit --audit-level=critical
+          npm audit --prefix backend --audit-level=critical
+
+      - name: Scan repository secrets
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          scanners: 'secret'
+          skip-dirs: 'node_modules,backend/node_modules,dist'
+          format: 'table'
+          exit-code: '1'
+
+      - name: Trivy scan frontend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'cheflink-frontend:1.0'
+          format: 'table'
+          severity: 'CRITICAL'
+          ignore-unfixed: false
+          exit-code: '1'
+
+      - name: Trivy scan backend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          image-ref: 'cheflink-backend:1.0'
+          format: 'table'
+          severity: 'CRITICAL'
+          ignore-unfixed: false
+          exit-code: '1'
+
+      - name: Test frontend
+        run: |
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 http://127.0.0.1:18080
+
+      - name: Test backend API
+        run: |
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 http://127.0.0.1:18080/api/search
+
+      - name: Publish versioned Docker images
+        if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+        shell: bash
+        env:
+          DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+          DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          printf '%s' "$DOCKERHUB_TOKEN" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
+          trap 'docker logout >/dev/null 2>&1 || true' EXIT
+
+          docker tag cheflink-frontend:1.0 "${DOCKERHUB_USERNAME}/cheflink-frontend:${GITHUB_SHA}"
+          docker tag cheflink-backend:1.0 "${DOCKERHUB_USERNAME}/cheflink-backend:${GITHUB_SHA}"
+
+          docker push "${DOCKERHUB_USERNAME}/cheflink-frontend:${GITHUB_SHA}"
+          docker push "${DOCKERHUB_USERNAME}/cheflink-backend:${GITHUB_SHA}"
+
+      - name: Display Docker logs
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop containers
+        if: always()
+        run: docker compose down -v
+
+
+

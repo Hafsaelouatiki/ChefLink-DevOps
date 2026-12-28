@@ -43,8 +43,8 @@ export default function CreatePostModal({ open, onClose, onCreate }: Props) {
   if (!open) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 px-4 py-8">
-      <div className="w-full max-w-2xl rounded-[2rem] bg-white p-8 shadow-2xl">
+    <div className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/30 px-4 py-4">
+      <div className="w-full max-w-2xl max-h-[90dvh] overflow-y-auto overscroll-contain rounded-[2rem] bg-white p-4 sm:p-8 shadow-2xl">
         <div className="flex items-center justify-between gap-4 pb-4">
           <div>
             <h2 className="text-2xl font-semibold text-[#1A1A2E]">Nouvelle publication</h2>

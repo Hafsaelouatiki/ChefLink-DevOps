@@ -1,3 +1,4 @@
+import type { ApiChef } from '../types/api'
 // src/pages/MessagingPage.tsx
 // Page de messagerie : permet aux utilisateurs de discuter en direct avec les chefs.
 // Elle récupère la liste des chefs depuis l'API et affiche les conversations disponibles.
@@ -27,11 +28,11 @@ export default function MessagingPage() {
     const fetchChefs = async () => {
       setLoading(true);
       try {
-        const res = await fetch("http://localhost:5000/api/search");
+        const res = await fetch("/api/search");
         const data = await res.json();
         if (Array.isArray(data.chefs)) {
           setChefs(
-            data.chefs.map((user: any) => ({
+            data.chefs.map((user: ApiChef) => ({
               id: String(user.id),
               name: user.name || "",
               email: user.email || "",

@@ -65,7 +65,7 @@ export default function EditProfileForm() {
 
     // 2. Sauvegarde backend
     try {
-      const res = await fetch(`http://localhost:5000/api/users/${currentUser?.id}`, {
+      const res = await fetch(`/api/users/${currentUser?.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -84,7 +84,7 @@ export default function EditProfileForm() {
         // Met à jour localStorage avec la réponse backend
         localStorage.setItem("chef", JSON.stringify({ ...updatedUser, ...data.user }))
       }
-    } catch (err) {
+    } catch {
       console.warn("Backend non disponible, sauvegarde locale uniquement.")
     }
 

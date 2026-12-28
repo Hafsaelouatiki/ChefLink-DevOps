@@ -1,0 +1,10 @@
+node_modules
+.git
+.env
+.env.*
+users.json
+posts.json
+messages.json
+notifications.json
+coverage
+*.log

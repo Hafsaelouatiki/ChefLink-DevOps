@@ -1,0 +1,38 @@
+---
+- name: Configure ChefLink infrastructure
+  hosts: all
+  become: true
+
+  tasks:
+
+    - name: Update package cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install required packages
+      ansible.builtin.apt:
+        name:
+          - curl
+          - git
+          - python3
+          - ca-certificates
+          - unzip
+          - jq
+        state: present
+
+    - name: Create ChefLink directory
+      ansible.builtin.file:
+        path: /opt/cheflink
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Create configuration marker
+      ansible.builtin.copy:
+        dest: /opt/cheflink/environment.txt
+        content: "ChefLink infrastructure managed by Ansible\n"
+        owner: root
+        group: root
+        mode: "0644"

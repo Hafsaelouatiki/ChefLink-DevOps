@@ -1,5 +1,6 @@
+import type { ApiMessage } from '../types/api'
 // src/components/ChatWindow.tsx
-// Fenêtre de chat connectée au backend via http://localhost:5000/api/messages
+// Fenêtre de chat connectée au backend via /api/messages
 // Utilise chef.email (maintenant présent dans l'interface Chef de chefsMock.ts)
 
 import { useState, useRef, useEffect } from "react"
@@ -54,13 +55,13 @@ export default function ChatWindow({ chef, onClose }: Props) {
         })
 
         const response = await fetch(
-          `http://localhost:5000/api/messages?${params.toString()}`
+          `/api/messages?${params.toString()}`
         )
         const data = await response.json()
 
         if (Array.isArray(data.messages)) {
           setMessages(
-            data.messages.map((msg: any) => ({
+            data.messages.map((msg: ApiMessage) => ({
               id: String(msg.id),
               // Si le message vient de moi → senderId = "me"
               // Sinon → senderId = id du chef pour différencier côté affichage
@@ -102,7 +103,7 @@ export default function ChatWindow({ chef, onClose }: Props) {
     setInput("")
 
     try {
-      const response = await fetch("http://localhost:5000/api/messages", {
+      const response = await fetch("/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

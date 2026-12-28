@@ -1,3 +1,4 @@
+import type { ApiChef } from '../types/api'
 import { useMemo, useState, useEffect } from "react"
 import { useNavigate } from "react-router-dom"
 import CreatePostModal from "../components/CreatePostModal.tsx"
@@ -106,16 +107,16 @@ export default function FeedPage() {
     if (currentUser?.email) params.set("userEmail", currentUser.email)
 
     // 1. Charge les posts
-    const resPosts = await fetch(`http://localhost:5000/api/posts?${params.toString()}`)
+    const resPosts = await fetch(`/api/posts?${params.toString()}`)
     const dataPosts = await resPosts.json()
 
     // 2. Charge tous les users pour faire la jointure authorEmail → id
-    const resUsers = await fetch("http://localhost:5000/api/search")
+    const resUsers = await fetch("/api/search")
     const dataUsers = await resUsers.json()
-    const users: any[] = Array.isArray(dataUsers.chefs) ? dataUsers.chefs : []
+    const users: ApiChef[] = Array.isArray(dataUsers.chefs) ? dataUsers.chefs : []
 
     if (Array.isArray(dataPosts.posts)) {
-      const postsWithChefId = dataPosts.posts.map((post: any) => {
+      const postsWithChefId = dataPosts.posts.map((post: PostData & { authorEmail?: string }) => {
         // Cherche le user dont l'email = authorEmail du post
         const author = users.find(
           (u) => u.email?.toLowerCase() === post.authorEmail?.toLowerCase()
@@ -138,12 +139,12 @@ export default function FeedPage() {
         const currentUser = storedUser ? JSON.parse(storedUser) : null
         if (!currentUser?.email) return
         const res = await fetch(
-          `http://localhost:5000/api/notifications?userEmail=${encodeURIComponent(currentUser.email)}`
+          `/api/notifications?userEmail=${encodeURIComponent(currentUser.email)}`
         )
         const data = await res.json()
         if (Array.isArray(data.notifications)) {
           // Ajout du lien de navigation selon le type de notification
-          const withLinks = data.notifications.map((n: any) => ({
+          const withLinks = data.notifications.map((n: (typeof notifications)[number]) => ({
             ...n,
             link:
               n.type === "message" ? "/messages"
@@ -215,7 +216,7 @@ export default function FeedPage() {
       return
     }
     try {
-      const res = await fetch(`http://localhost:5000/api/posts/${postId}/like`, {
+      const res = await fetch(`/api/posts/${postId}/like`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userEmail: currentUser.email }),
@@ -232,7 +233,7 @@ export default function FeedPage() {
     const storedUser = localStorage.getItem("chef")
     const currentUser = storedUser ? JSON.parse(storedUser) : {}
     try {
-      const res = await fetch(`http://localhost:5000/api/posts/${postId}/comment`, {
+      const res = await fetch(`/api/posts/${postId}/comment`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ author: currentUser.name || "Vous", content, userEmail: currentUser.email }),
@@ -251,7 +252,7 @@ export default function FeedPage() {
 
   const handleDeletePost = async (postId: string) => {
     try {
-      const res = await fetch(`http://localhost:5000/api/posts/${postId}`, { method: "DELETE" })
+      const res = await fetch(`/api/posts/${postId}`, { method: "DELETE" })
       if (!res.ok) throw new Error()
       setPosts((cur) => cur.filter((p) => p.id !== postId))
     } catch (err) {
@@ -263,7 +264,7 @@ export default function FeedPage() {
     const storedUser = localStorage.getItem("chef")
     const currentUser = storedUser ? JSON.parse(storedUser) : {}
     try {
-      const res = await fetch("http://localhost:5000/api/posts", {
+      const res = await fetch("/api/posts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -289,7 +290,7 @@ export default function FeedPage() {
     const currentUser = storedUser ? JSON.parse(storedUser) : null
     if (!showNotifications && currentUser?.email) {
       try {
-        const res = await fetch("http://localhost:5000/api/notifications/read", {
+        const res = await fetch("/api/notifications/read", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ userEmail: currentUser.email }),

@@ -1,6 +1,7 @@
+import type { ApiChef } from '../types/api'
 // src/pages/ExplorePage.tsx
-// Page "Explorer" : suggère des chefs à découvrir via le backend.
-// Elle récupère la liste des chefs depuis l'API et filtre les résultats
+// Page "Explorer" : suggÃ¨re des chefs Ã  dÃ©couvrir via le backend.
+// Elle rÃ©cupÃ¨re la liste des chefs depuis l'API et filtre les rÃ©sultats
 import { useEffect, useState } from "react";
 import ChefCard from "../components/ChefCard";
 
@@ -14,7 +15,7 @@ type Chef = {
   bio: string;
   followers: string[];
   following: string[];
-  email?: string;
+  email: string;
 };
 
 export default function ExplorePage() {
@@ -25,11 +26,11 @@ export default function ExplorePage() {
     const fetchChefs = async () => {
       setLoading(true);
       try {
-        const res = await fetch("http://localhost:5000/api/search");
+        const res = await fetch("/api/search");
         const data = await res.json();
         if (Array.isArray(data.chefs)) {
           setChefs(
-            data.chefs.map((user: any) => ({
+            data.chefs.map((user: ApiChef) => ({
               id: String(user.id),
               name: user.name || "",
               specialty: user.specialite || "",
@@ -55,10 +56,9 @@ export default function ExplorePage() {
 
   const storedUser = localStorage.getItem("chef");
   const currentUser = storedUser ? JSON.parse(storedUser) : null;
-  const currentUserId = currentUser ? String(currentUser.id) : "";
   const currentUserEmail = currentUser ? currentUser.email : "";
   const currentFollowing = Array.isArray(currentUser?.following)
-    ? currentUser.following.map((id: any) => String(id))
+    ? currentUser.following.map((id: unknown) => String(id))
     : [];
 
   const suggestions = chefs.filter((chef) => {
@@ -71,13 +71,13 @@ export default function ExplorePage() {
   return (
     <div className="min-h-[calc(100vh-6rem)] bg-gray-50 p-6">
       <h1 className="text-2xl font-bold text-gray-800 mb-2">Explorer</h1>
-      <p className="text-gray-500 mb-6">Découvre des chefs que tu ne suis pas encore.</p>
+      <p className="text-gray-500 mb-6">DÃ©couvre des chefs que tu ne suis pas encore.</p>
 
       {loading ? (
         <p className="text-gray-500 text-center mt-10">Chargement...</p>
       ) : suggestions.length === 0 ? (
         <p className="text-gray-500 text-center mt-10">
-          Aucun chef à suggérer pour l'instant.
+          Aucun chef Ã  suggÃ©rer pour l'instant.
         </p>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

@@ -22,3 +22,16 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Sensitive application data
+backend/users.json
+backend/posts.json
+backend/messages.json
+backend/notifications.json
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+coverage/

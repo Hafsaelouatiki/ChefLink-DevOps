@@ -1,0 +1,2 @@
+resource_group_name  = "rg-cheflink-tfstate"
+storage_account_name = "NOM_DU_COMPTE_A_REMPLACER"

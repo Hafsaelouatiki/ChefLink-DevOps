@@ -1,3 +1,4 @@
+import type { ApiChef } from '../types/api'
 // src/profile/PublicProfileView.tsx
 // Affiche le profil public d'un chef en lisant son id depuis l'URL (:chefId)
 // et en récupérant ses données depuis le backend via GET /api/search
@@ -35,12 +36,12 @@ export default function PublicProfileView() {
       try {
         // On charge tous les chefs et on filtre par id
         // (le backend n'a pas de route GET /api/users/:id donc on passe par search)
-        const res = await fetch("http://localhost:5000/api/search")
+        const res = await fetch("/api/search")
         const data = await res.json()
 
         if (Array.isArray(data.chefs)) {
           const found = data.chefs.find(
-            (u: any) => String(u.id) === String(chefId)
+            (u: ApiChef) => String(u.id) === String(chefId)
           )
           if (found) {
             setChef({
@@ -64,7 +65,7 @@ export default function PublicProfileView() {
               const currentUser = JSON.parse(storedUser)
               const currentId = String(currentUser.id)
               const followersIds = Array.isArray(found.followers)
-                ? found.followers.map((id: any) => String(id))
+                ? found.followers.map((id: unknown) => String(id))
                 : []
               setIsFollowed(followersIds.includes(currentId))
             }
@@ -87,7 +88,7 @@ export default function PublicProfileView() {
 
     const route = isFollowed ? "unfollow" : "follow"
     try {
-      await fetch(`http://localhost:5000/api/${route}/${chef.id}`, {
+      await fetch(`/api/${route}/${chef.id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ followerEmail: currentUser.email }),

@@ -1,3 +1,4 @@
+import type { ApiChef } from '../types/api'
 // src/pages/SearchPage.tsx
 // Page de recherche de chefs par nom, spécialité, ville ou restaurant.
 // Connectée au backend via GET /api/search
@@ -25,14 +26,14 @@ export default function SearchPage() {
         if (restaurant) params.append("restaurant", restaurant);
 
         const res = await fetch(
-          `http://localhost:5000/api/search?${params.toString()}`
+          `/api/search?${params.toString()}`
         );
         const data = await res.json();
 
         if (Array.isArray(data.chefs)) {
           // On mappe la réponse backend vers le type Chef de chefsMock
           // Le backend utilise "specialite" et "ville", le type Chef utilise "specialty" et "city"
-          const mapped: Chef[] = data.chefs.map((user: any) => ({
+          const mapped: Chef[] = data.chefs.map((user: ApiChef) => ({
             id: String(user.id),
             name: user.name || "",
             specialty: user.specialite || "",   // ← renommage backend → frontend
