@@ -10,6 +10,8 @@ app.use(express.json());
 
 // Routes
 const apiRoutes = require('./routes/api');
+const { migratePasswords } = require('./utils/db');
+migratePasswords();
 app.use('/api', apiRoutes);
 
 // Démarrage serveur
