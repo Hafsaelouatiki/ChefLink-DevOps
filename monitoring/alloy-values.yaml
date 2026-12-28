@@ -1,0 +1,52 @@
+controller:
+  type: deployment
+  replicas: 1
+
+alloy:
+  configMap:
+    content: |
+      discovery.kubernetes "cheflink" {
+        role = "pod"
+
+        namespaces {
+          names = ["cheflink-recette"]
+        }
+      }
+
+      discovery.relabel "cheflink" {
+        targets = discovery.kubernetes.cheflink.targets
+
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+      }
+
+      loki.source.kubernetes "cheflink" {
+        targets    = discovery.relabel.cheflink.output
+        forward_to = [loki.process.cheflink.receiver]
+      }
+
+      loki.process "cheflink" {
+        forward_to = [loki.write.local.receiver]
+
+        stage.drop {
+          expression = "(?i)(password|authorization|access_token|refresh_token)"
+        }
+      }
+
+      loki.write "local" {
+        endpoint {
+          url = "http://loki-gateway.monitoring.svc.cluster.local/loki/api/v1/push"
+        }
+      }
