@@ -1,0 +1,2 @@
+[cloud]
+cheflink-vm ansible_host=203.0.113.10 ansible_user=azureuser ansible_connection=ssh ansible_python_interpreter=/usr/bin/python3
