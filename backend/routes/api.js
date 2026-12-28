@@ -1,6 +1,26 @@
 const express = require('express');
 const router = express.Router();
 
+const { rateLimit } = require('express-rate-limit');
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many attempts. Try again later.' }
+});
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+router.use(apiLimiter);
+
+
 function publicUser(user) {
   return {
     id: user.id,
@@ -47,7 +67,7 @@ router.get('/health', (req, res) => {
 });
 
 // REGISTER
-router.post('/register', (req, res) => {
+router.post('/register', authLimiter, (req, res) => {
   const { email, password, name, specialite, restaurant, ville, experience, bio } = req.body;
 
   if (!email || !isValidPassword(password) || !name) {
@@ -80,7 +100,7 @@ router.post('/register', (req, res) => {
   });
 });
 // LOGIN
-router.post('/login', (req, res) => {
+router.post('/login', authLimiter, (req, res) => {
   const { email, password } = req.body;
 
   if (!email || !isValidPassword(password)) {

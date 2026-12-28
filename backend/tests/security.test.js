@@ -71,3 +71,42 @@ test('API does not expose passwords', async () => {
         await new Promise(resolve => server.close(resolve));
     }
 });
+
+test('Login rate limiting returns HTTP 429', async () => {
+    const app = express();
+    app.use(express.json());
+    app.use('/api', routes);
+
+    const server = app.listen(0, '127.0.0.1');
+
+    try {
+        await new Promise(resolve => {
+            server.once('listening', resolve);
+        });
+
+        const url = `http://127.0.0.1:${server.address().port}/api/login`;
+
+        for (let i = 1; i <= 11; i++) {
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    email,
+                    password: password + 'wrong'
+                })
+            });
+
+            console.log(`Attempt ${i}: HTTP ${response.status}`);
+
+            if (i <= 10) {
+                assert.equal(response.status, 401);
+            } else {
+                assert.equal(response.status, 429);
+            }
+        }
+    } finally {
+        await new Promise(resolve => server.close(resolve));
+    }
+});
