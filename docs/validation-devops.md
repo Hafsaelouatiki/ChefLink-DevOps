@@ -31,4 +31,5 @@ Le test a conserve la meme image Docker.
 Les alertes ont ete testees avec des metriques simulees.
 Le deploiement est valide sur Kubernetes local.
 Le deploiement cloud Azure et production restent a confirmer.
-La notification externe des alertes reste a verifier.
+Notification Alertmanager par email recue avec succes.
+
