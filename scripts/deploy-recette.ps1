@@ -36,6 +36,15 @@ function Deploy-ChefLink {
         return
     }
 
+    $security = Invoke-RestMethod `
+        -Uri "$api/actions/workflows/security.yml/runs?branch=develop&event=push&status=success&head_sha=$sha&per_page=1" `
+        -Headers $headers -TimeoutSec 20
+
+    if ($security.total_count -eq 0) {
+        Write-Host "Waiting for successful Security..."
+        return
+    }
+
     $frontend = "hafsa11/cheflink-frontend:$sha"
     $backend = "hafsa11/cheflink-backend:$sha"
 
@@ -77,11 +86,28 @@ function Deploy-ChefLink {
             "--timeout=180s"
         )
 
-        Invoke-Kube @(
-            "exec", "deployment/frontend", "--",
-            "wget", "-q", "-O", "/dev/null",
-            "http://frontend:8080/api/search"
+        $scheme = Invoke-Kube @(
+            "get", "deployment", "frontend",
+            "-o=jsonpath={.spec.template.spec.containers[0].readinessProbe.httpGet.scheme}"
         )
+
+        if ($scheme -eq "HTTPS") {
+            Invoke-Kube @(
+                "exec", "deployment/frontend", "--",
+                "curl", "--fail", "--silent", "--show-error",
+                "--max-time", "15",
+                "--cacert", "/etc/cheflink/ca/ca.crt",
+                "--output", "/dev/null",
+                "https://frontend:8080/api/search"
+            )
+        } else {
+            Invoke-Kube @(
+                "exec", "deployment/frontend", "--",
+                "curl", "--fail", "--silent", "--show-error",
+                "--max-time", "15", "--output", "/dev/null",
+                "http://frontend:8080/api/search"
+            )
+        }
 
         Write-Host "DEPLOYMENT SUCCESSFUL" -ForegroundColor Green
     }
@@ -120,3 +146,5 @@ do {
         Start-Sleep -Seconds 180
     }
 } while ($Watch)
+
+
