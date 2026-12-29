@@ -1,0 +1,55 @@
+rule_files:
+  - cheflink-rules.yaml
+
+evaluation_interval: 1m
+
+tests:
+  - interval: 1m
+
+    input_series:
+      - series: 'container_cpu_usage_seconds_total{namespace="cheflink-recette",pod="test-cpu",metrics_path="/metrics/resource"}'
+        values: '0+60x10'
+
+      - series: 'kube_pod_container_resource_requests{namespace="cheflink-recette",pod="test-cpu",resource="cpu",unit="core"}'
+        values: '0.5+0x10'
+
+      - series: 'traefik_service_request_duration_seconds_sum{exported_service="cheflink-recette-frontend-8080@kubernetes"}'
+        values: '0+60x10'
+
+      - series: 'traefik_service_request_duration_seconds_count{exported_service="cheflink-recette-frontend-8080@kubernetes"}'
+        values: '0+60x10'
+
+      - series: 'kube_deployment_status_replicas_available{namespace="cheflink-recette",deployment="backend"}'
+        values: '0+0x10'
+
+    alert_rule_test:
+      - eval_time: 5m
+        alertname: ChefLinkHighCPU
+        exp_alerts:
+          - exp_labels:
+              namespace: cheflink-recette
+              pod: test-cpu
+              severity: warning
+              project: cheflink
+            exp_annotations:
+              summary: "High CPU usage on test-cpu"
+
+      - eval_time: 5m
+        alertname: ChefLinkHighLatency
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              project: cheflink
+            exp_annotations:
+              summary: "HTTP response time exceeds 300 ms"
+
+      - eval_time: 5m
+        alertname: ChefLinkDeploymentUnavailable
+        exp_alerts:
+          - exp_labels:
+              namespace: cheflink-recette
+              deployment: backend
+              severity: critical
+              project: cheflink
+            exp_annotations:
+              summary: "Deployment backend unavailable"
