@@ -31,4 +31,14 @@ Le test a conserve la meme image Docker.
 Les alertes ont ete testees avec des metriques simulees.
 Le deploiement est valide sur Kubernetes local.
 Le deploiement cloud Azure et production restent a confirmer.
-La notification externe des alertes reste a verifier.
+Notification Alertmanager par email recue avec succes.
+
+
+## Validation Terraform Azure
+
+- Terraform init : SUCCESS
+- Terraform validate : SUCCESS
+- Terraform plan : 12 to add, 0 to change, 0 to destroy
+- Code de sortie : 0
+- Infrastructure prevue : AKS, VM, VNet, sous-reseaux et securite reseau.
+- Validation par simulation, sans creation de ressources cloud.
