@@ -1,0 +1,35 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: cheflink-nginx-tls
+  namespace: cheflink-recette
+data:
+  default.conf: |
+    server {
+        listen 8080 ssl;
+        server_name frontend;
+
+        ssl_protocols TLSv1.2 TLSv1.3;
+        ssl_certificate /etc/cheflink/tls/tls.crt;
+        ssl_certificate_key /etc/cheflink/tls/tls.key;
+
+        root /usr/share/nginx/html;
+        index index.html;
+
+        location / {
+            try_files $uri $uri/ /index.html;
+        }
+
+        location /api/ {
+            proxy_pass https://backend:5000;
+            proxy_ssl_server_name on;
+            proxy_ssl_name backend;
+            proxy_ssl_verify on;
+            proxy_ssl_trusted_certificate /etc/cheflink/ca/ca.crt;
+
+            proxy_set_header Host $host;
+            proxy_set_header X-Real-IP $remote_addr;
+            proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+            proxy_set_header X-Forwarded-Proto https;
+        }
+    }

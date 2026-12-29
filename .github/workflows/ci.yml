@@ -96,7 +96,7 @@ jobs:
 
       - name: Test backend API
         run: |
-          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 http://127.0.0.1:18080/api/search
+          curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 10 --output /dev/null http://127.0.0.1:18080/api/search
 
       - name: Publish versioned Docker images
         if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')

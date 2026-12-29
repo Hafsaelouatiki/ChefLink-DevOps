@@ -1,0 +1,10 @@
+apiVersion: traefik.io/v1alpha1
+kind: ServersTransport
+metadata:
+  name: cheflink-frontend-transport
+  namespace: cheflink-recette
+spec:
+  serverName: frontend
+  insecureSkipVerify: false
+  rootCAs:
+    - configMap: cheflink-internal-ca

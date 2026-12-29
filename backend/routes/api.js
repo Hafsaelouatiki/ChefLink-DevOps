@@ -1,7 +1,49 @@
 const express = require('express');
 const router = express.Router();
+
+const { rateLimit } = require('express-rate-limit');
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: 'Too many attempts. Try again later.' }
+});
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false
+});
+
+router.use(apiLimiter);
+
+
+function publicUser(user) {
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    specialite: user.specialite,
+    restaurant: user.restaurant,
+    ville: user.ville,
+    experience: user.experience,
+    bio: user.bio,
+    photo: user.photo,
+    certification: user.certification,
+    badge: user.badge,
+    badges: user.badges || [],
+    followers: user.followers || [],
+    following: user.following || [],
+  };
+}
+
 const {
   findUserByEmail,
+  isValidPassword,
+  verifyPassword,
   createUser,
   updateUserBadge,
   createPost,
@@ -25,10 +67,10 @@ router.get('/health', (req, res) => {
 });
 
 // REGISTER
-router.post('/register', (req, res) => {
+router.post('/register', authLimiter, (req, res) => {
   const { email, password, name, specialite, restaurant, ville, experience, bio } = req.body;
 
-  if (!email || !password || !name) {
+  if (!email || !isValidPassword(password) || !name) {
     return res.status(400).json({ error: 'Email, password et name requis' });
   }
 
@@ -58,16 +100,16 @@ router.post('/register', (req, res) => {
   });
 });
 // LOGIN
-router.post('/login', (req, res) => {
+router.post('/login', authLimiter, (req, res) => {
   const { email, password } = req.body;
 
-  if (!email || !password) {
+  if (!email || !isValidPassword(password)) {
     return res.status(400).json({ error: 'Email et password requis' });
   }
 
   const user = findUserByEmail(email);
   
-  if (!user || user.password !== password) {
+  if (!user || !verifyPassword(password, user.password)) {
     return res.status(401).json({ error: 'Email ou password incorrect' });
   }
 
@@ -246,7 +288,7 @@ router.post('/follow/:id', (req, res) => {
     read: false,
   });
 
-  res.status(200).json({ message: 'Chef suivi', chef: result.chef, user: result.user });
+  res.status(200).json({ message: 'Chef suivi', chef: publicUser(result.chef), user: publicUser(result.user) });
 });
 
 // NE PLUS SUIVRE UN CHEF
@@ -263,7 +305,7 @@ router.post('/unfollow/:id', (req, res) => {
     return res.status(404).json({ error: 'Chef ou follower introuvable' });
   }
 
-  res.status(200).json({ message: 'Chef non suivi', chef: result.chef, user: result.user });
+  res.status(200).json({ message: 'Chef non suivi', chef: publicUser(result.chef), user: publicUser(result.user) });
 });
 
 // NOTIFICATIONS UTILISATEUR
@@ -289,7 +331,7 @@ router.post('/notifications/read', (req, res) => {
 router.get('/search', (req, res) => {
   const { q, specialite, ville, restaurant } = req.query;
   const chefs = searchChefs({ q, specialite, ville, restaurant });
-  res.json({ chefs });
+  res.json({ chefs: chefs.map(publicUser) });
 });
 
 // ENVOYER UN MESSAGE

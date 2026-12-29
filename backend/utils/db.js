@@ -1,8 +1,76 @@
 const fs = require('fs');
+const bcrypt = require('bcryptjs');
 const path = require('path');
 const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, '..');
 
 const DB_FILE = path.join(DATA_DIR, 'users.json');
+
+function isValidPassword(password) {
+  return typeof password === 'string'
+    && password.length > 0
+    && Buffer.byteLength(password, 'utf8') <= 72;
+}
+
+function hashPassword(password) {
+  if (!isValidPassword(password)) {
+    throw new Error('Invalid password length');
+  }
+
+  return bcrypt.hashSync(password, 10);
+}
+
+function isPasswordHash(password) {
+  return typeof password === 'string'
+    && /^\$2[aby]\$\d{2}\$[./A-Za-z0-9]{53}$/.test(password);
+}
+
+function verifyPassword(password, hash) {
+  if (!isValidPassword(password) || !isPasswordHash(hash)) {
+    return false;
+  }
+
+  return bcrypt.compareSync(password, hash);
+}
+
+function migratePasswords() {
+  if (!fs.existsSync(DB_FILE)) return 0;
+
+  const users = JSON.parse(fs.readFileSync(DB_FILE, 'utf-8'));
+
+  if (!Array.isArray(users)) {
+    throw new Error('Invalid users database');
+  }
+
+  let migrated = 0;
+
+  const updatedUsers = users.map(user => {
+    if (isPasswordHash(user.password)) return user;
+
+    migrated++;
+
+    return {
+      ...user,
+      password: hashPassword(user.password)
+    };
+  });
+
+  if (migrated > 0) {
+    const tempFile = DB_FILE + '.' + require('node:crypto').randomUUID() + '.tmp';
+
+    try {
+      fs.writeFileSync(tempFile, JSON.stringify(updatedUsers, null, 2), {
+        mode: 0o600,
+        flag: 'wx'
+      });
+      fs.renameSync(tempFile, DB_FILE);
+    } finally {
+      if (fs.existsSync(tempFile)) fs.unlinkSync(tempFile);
+    }
+  }
+
+  return migrated;
+}
+
 const POSTS_FILE = path.join(DATA_DIR, 'posts.json');
 const MESSAGES_FILE = path.join(DATA_DIR, 'messages.json');
 const NOTIFICATIONS_FILE = path.join(DATA_DIR, 'notifications.json');
@@ -113,7 +181,7 @@ function createUser(email, password, name, specialite = "", restaurant = "", vil
   const newUser = {
     id: Date.now(),
     email,
-    password,
+    password: hashPassword(password),
     name,
     specialite,
     restaurant,
@@ -354,6 +422,9 @@ function searchChefs({ q, specialite, ville, restaurant } = {}) {
 }
 
 module.exports = {
+  isValidPassword,
+  verifyPassword,
+  migratePasswords,
   getUsers,
   saveUsers,
   getPosts,

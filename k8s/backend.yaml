@@ -28,6 +28,7 @@ spec:
       labels:
         app: backend
     spec:
+      serviceAccountName: cheflink-app
       securityContext:
         runAsUser: 1000
         runAsGroup: 1000
@@ -38,6 +39,9 @@ spec:
           image: hafsa11/cheflink-backend:356a07653bc0a164908357db8a15f10d93265a57
           ports:
             - containerPort: 5000
+          env:
+            - name: TLS_ENABLED
+              value: "true"
           envFrom:
             - configMapRef:
                 name: cheflink-config
@@ -55,6 +59,7 @@ spec:
           readinessProbe:
             httpGet:
               path: /api/search
+              scheme: HTTPS
               port: 5000
             initialDelaySeconds: 5
             periodSeconds: 10
@@ -64,9 +69,22 @@ spec:
             initialDelaySeconds: 15
             periodSeconds: 20
           volumeMounts:
+            - name: tls
+              mountPath: /etc/cheflink/tls
+              readOnly: true
+            - name: ca
+              mountPath: /etc/cheflink/ca
+              readOnly: true
             - name: data
               mountPath: /app/data
       volumes:
         - name: data
           persistentVolumeClaim:
             claimName: cheflink-data
+        - name: tls
+          secret:
+            secretName: cheflink-backend-tls
+            defaultMode: 288
+        - name: ca
+          configMap:
+            name: cheflink-internal-ca

@@ -1,0 +1,7 @@
+{
+  "bound_service_account_names": ["cheflink-vault-reader"],
+  "bound_service_account_namespaces": ["cheflink-recette"],
+  "token_policies": ["cheflink-recette-backend-tls-reader"],
+  "audience": "vault",
+  "token_ttl": "1h"
+}
