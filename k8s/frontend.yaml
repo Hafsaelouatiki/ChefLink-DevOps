@@ -37,7 +37,7 @@ spec:
         fsGroup: 1000
       containers:
         - name: frontend
-          image: hafsa11/cheflink-frontend:dfde180c7a1e65963b67cfb8fb3628691f349dc9
+          image: hafsa11/cheflink-frontend:b8ac80b82f3c1bfce95f514fc5435076effbabc4
           ports:
             - containerPort: 8080
           volumeMounts:
@@ -88,3 +88,4 @@ spec:
         - name: nginx-config
           configMap:
             name: cheflink-nginx-tls
+
