@@ -1,0 +1,141 @@
+{
+    "version":  1,
+    "time":  {
+                 "to":  "now",
+                 "from":  "now-15m"
+             },
+    "uid":  "cheflink-azure",
+    "title":  "ChefLink Azure Monitoring",
+    "tags":  [
+                 "cheflink",
+                 "azure"
+             ],
+    "refresh":  "15s",
+    "schemaVersion":  39,
+    "panels":  [
+                   {
+                       "id":  1,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "cores",
+                                                            "decimals":  2
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "y":  0,
+                                       "w":  12,
+                                       "h":  9,
+                                       "x":  0
+                                   },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{namespace}}",
+                                           "expr":  "sum by(namespace) (rate(container_cpu_usage_seconds_total{namespace=~\"cheflink-(dev|recette|prod)\",container!=\"\"}[2m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "CPU utilisation"
+                   },
+                   {
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "none",
+                                                            "decimals":  2
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "id":  2,
+                       "gridPos":  {
+                                       "y":  0,
+                                       "w":  12,
+                                       "h":  9,
+                                       "x":  12
+                                   },
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "title":  "Memory utilisation (MiB)",
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{namespace}}",
+                                           "expr":  "sum by(namespace) (container_memory_working_set_bytes{namespace=~\"cheflink-(dev|recette|prod)\",container!=\"\"}) / 1024 / 1024",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "type":  "timeseries"
+                   },
+                   {
+                       "id":  3,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "ms",
+                                                            "decimals":  2
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "y":  9,
+                                       "w":  12,
+                                       "h":  9,
+                                       "x":  0
+                                   },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{service}}",
+                                           "expr":  "1000 * sum by(service) (rate(traefik_service_request_duration_seconds_sum{service=~\"cheflink-(dev|recette|prod)-frontend-8080@kubernetes\"}[2m])) / sum by(service) (rate(traefik_service_request_duration_seconds_count{service=~\"cheflink-(dev|recette|prod)-frontend-8080@kubernetes\"}[2m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "HTTP response time"
+                   },
+                   {
+                       "id":  4,
+                       "fieldConfig":  {
+                                           "defaults":  {
+                                                            "unit":  "percent",
+                                                            "decimals":  2
+                                                        },
+                                           "overrides":  [
+
+                                                         ]
+                                       },
+                       "gridPos":  {
+                                       "y":  9,
+                                       "w":  12,
+                                       "h":  9,
+                                       "x":  12
+                                   },
+                       "targets":  [
+                                       {
+                                           "legendFormat":  "{{service}}",
+                                           "expr":  "100 * (sum by(service) (rate(traefik_service_requests_total{service=~\"cheflink-(dev|recette|prod)-frontend-8080@kubernetes\",code=~\"5..\"}[2m])) or (0 * sum by(service) (rate(traefik_service_requests_total{service=~\"cheflink-(dev|recette|prod)-frontend-8080@kubernetes\"}[2m])))) / sum by(service) (rate(traefik_service_requests_total{service=~\"cheflink-(dev|recette|prod)-frontend-8080@kubernetes\"}[2m]))",
+                                           "refId":  "A"
+                                       }
+                                   ],
+                       "datasource":  {
+                                          "type":  "prometheus",
+                                          "uid":  "prometheus"
+                                      },
+                       "type":  "timeseries",
+                       "title":  "HTTP 5xx error rate"
+                   }
+               ]
+}
