@@ -230,6 +230,82 @@ $vault = (Get-Content scripts/azure/install-vault-azure.sh -Raw).Replace(
 
 Run-Remote -Code $vault -Expected "VAULT AZURE INSTALLED"
 
+Write-Host "===== MONITORING AZURE ====="
+
+$monitoring = (Get-Content scripts/azure/install-monitoring-azure.sh -Raw).Replace(
+    "__SHA__", $versions["main"]
+)
+
+Run-Remote -Code $monitoring `
+    -Expected "MONITORING CONFIGURATION APPLIED"
+
+$dashboard = [Convert]::ToBase64String(
+    [System.IO.File]::ReadAllBytes(
+        (Join-Path $PWD.Path "monitoring/azure/dashboard.json")
+    )
+)
+
+$alerts = [Convert]::ToBase64String(
+    [System.IO.File]::ReadAllBytes(
+        (Join-Path $PWD.Path "monitoring/azure/alerts.yaml")
+    )
+)
+
+$configureMonitoring = @"
+#!/bin/bash
+set -euo pipefail
+
+WORK=`$(mktemp -d)
+
+trap 'rm -rf "`$WORK"' EXIT
+
+printf '%s' '$dashboard' |
+    base64 -d > "`$WORK/dashboard.json"
+
+printf '%s' '$alerts' |
+    base64 -d > "`$WORK/alerts.yaml"
+
+k3s kubectl create configmap cheflink-cloud-dashboard \
+    -n monitoring \
+    --from-file="`$WORK/dashboard.json" \
+    --dry-run=client -o yaml |
+    k3s kubectl apply -f -
+
+k3s kubectl label configmap cheflink-cloud-dashboard \
+    -n monitoring grafana_dashboard=1 --overwrite
+
+k3s kubectl apply -f "`$WORK/alerts.yaml"
+
+k3s kubectl rollout status deployment/monitoring-grafana \
+    -n monitoring --timeout=300s
+
+k3s kubectl rollout status deployment/alloy \
+    -n monitoring --timeout=300s
+
+k3s kubectl rollout status statefulset/loki \
+    -n monitoring --timeout=300s
+
+if k3s kubectl get secret cheflink-alertmanager-config \
+    -n monitoring >/dev/null 2>&1; then
+
+    k3s kubectl patch alertmanager monitoring-kube-prometheus-alertmanager \
+        -n monitoring --type=merge \
+        -p '{"spec":{"configSecret":"cheflink-alertmanager-config"}}'
+
+else
+
+    echo "Email secret must be configured securely."
+
+fi
+
+k3s kubectl get pods -n monitoring
+
+echo "AZURE MONITORING PROVISIONED"
+"@
+
+Run-Remote -Code $configureMonitoring `
+    -Expected "AZURE MONITORING PROVISIONED"
+
 Write-Host "===== VALIDATION DES ENVIRONNEMENTS ====="
 
 $validate = Get-Content scripts/azure/validate-environments.sh -Raw
