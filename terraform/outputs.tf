@@ -11,5 +11,5 @@ output "vm_public_ip" {
 }
 
 output "aks_cluster_name" {
-  value = module.aks.cluster_name
+  value = try(module.aks[0].cluster_name, null)
 }
