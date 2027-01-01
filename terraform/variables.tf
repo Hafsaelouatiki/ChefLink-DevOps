@@ -60,3 +60,8 @@ variable "admin_cidr" {
     error_message = "Indiquer une adresse IPv4 unique avec /32."
   }
 }
+
+variable "enable_aks" {
+  type    = bool
+  default = true
+}
